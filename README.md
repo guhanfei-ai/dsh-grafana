@@ -24,7 +24,7 @@ A DeepSeek Harness plugin for agent-native Grafana observability — dashboards,
 | Component | Supported baseline |
 | --- | --- |
 | Node.js | 20.11 or newer |
-| DeepSeek Harness | Default development dependency: `dsh-tools@0.2.0-rc.2`; additional automated dependency checks cover `0.2.1-alpha.1`. Historical baselines: `0.1.0-rc.6`, `0.1.1-rc.2`, `0.1.2-rc.1`, `0.1.3-alpha.2`, `0.1.5-rc.1`, `0.1.7-rc.2`. Real host and browser acceptance is recorded separately in `INTEGRATION.md`. |
+| DeepSeek Harness | Default development dependency: `dsh-tools@0.2.2-rc.5`; the isolated regression line still checks `0.2.0-rc.2`. Historical baselines: `0.1.0-rc.6`, `0.1.1-rc.2`, `0.1.2-rc.1`, `0.1.3-alpha.2`, `0.1.5-rc.1`, `0.1.7-rc.2`, `0.2.1-rc.2`. Real host and browser acceptance is recorded separately in `INTEGRATION.md`. |
 | Grafana | Legacy Dashboard HTTP API as documented for Grafana 10/11 |
 
 Grafana 12 introduced a new dashboard API. The legacy endpoints used by this plugin may remain available, but Grafana 12+ is not part of the certified matrix yet.
@@ -385,6 +385,16 @@ Dashboard JSON can still contain sensitive SQL, internal hostnames, links, label
 
 See [SECURITY.md](./SECURITY.md) for vulnerability reporting and supported-version policy.
 
+## Security & Privacy
+
+Every statement below was verified against the plugin source and describes implemented behavior:
+
+- **Token storage.** Grafana service-account tokens are stored only in the local DSH credential store, under per-source references such as `GRAFANA_TOKEN_<uid>`, and are written through the host's write-only credential API. A stored token is only resolved to authenticate requests against its source or to report whether it is configured; it is never displayed in the settings UI, never returned by a tool, and never written into the settings document.
+- **No secrets in settings.** The plugin's settings document — source names, base URLs, token references, the read-only flag — contains no secret values. The settings card can only query whether a token reference is configured, not the token itself.
+- **Network.** Every request the plugin makes — dashboard reads, datasource queries, alert reads and dashboard writes — goes to the base URL of a source you configured. That is the plugin's only kind of outbound connection: there is no telemetry, no analytics, no crash reporting, and no third-party endpoint of any kind.
+- **Model context.** Dashboard JSON fetched by the tools is handed to your configured model provider as tool context (see the boundary note above); apart from that, the plugin sends nothing anywhere.
+- **Write protection.** Every dashboard write follows the approval, trusted-snapshot, version-check and source-binding chain described in [Safe update workflow](#safe-update-workflow) and [Write approval and full access](#write-approval-and-full-access).
+
 ## Development
 
 ```bash
@@ -393,7 +403,7 @@ npm run verify
 npm pack --dry-run --ignore-scripts
 ```
 
-Tests use Node's built-in test runner and mocked Grafana responses. The `0.2.0-rc.2` CI baseline covers Node 20, 22 and 24; Node 22 additionally checks `dsh-tools@0.2.1-alpha.1`. CI builds an actual `.tgz` and scans its contents for unexpected identifiers. These checks do not replace real DSH/Grafana acceptance.
+Tests use Node's built-in test runner and mocked Grafana responses. The `0.2.2-rc.5` CI baseline covers Node 20, 22 and 24; Node 22 additionally checks `dsh-tools@0.2.0-rc.2`. CI builds an actual `.tgz` and scans its contents for unexpected identifiers. These checks do not replace real DSH/Grafana acceptance.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) and [CHANGELOG.md](./CHANGELOG.md).
 
