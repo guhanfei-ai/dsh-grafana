@@ -38,7 +38,7 @@
     "@deepseek-ai/schemastery": "^3.18.1"
   },
   "optionalDependencies": {
-    "js-yaml": "^4.1.0"
+    "js-yaml": "^5.6.0"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": ">=0.2.0-rc.1 <0.4.0-0"
