@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- Widen the `@deepseek-ai/dsh-tools` peer range to `>=0.2.0-rc.1 <0.4.0-0` so DSH 0.3.x installs it while 0.2.x hosts keep working. 0.1.x hosts are no longer declared; they should stay on an earlier release. The host entry was loaded against DSH 0.2.0-rc.1, 0.2.2-rc.5 and 0.3.0-rc.2 and registers the same 22 tools on each. No code changes.
+
 ### Added
 
 - Add incremental dashboard writes: `grafana_patch` applies bounded RFC 6902 operations, while `grafana_upsert_panel` and `grafana_variable_upsert` edit one panel or template variable without resending the whole model. All three use the trusted-snapshot, version-check, approval and source-binding chain.
