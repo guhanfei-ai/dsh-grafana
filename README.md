@@ -71,7 +71,7 @@ On Windows, use an absolute `link:C:/path/to/dsh-grafana` path. The plugin itsel
 
 The old names stay registered as error-only stubs: calling `grafana_query` or `grafana_health` fails immediately with a message naming the new tool, so an ongoing conversation recovers in one step. Custom prompts and saved workflows that reference the old names should still be updated, and per-agent tool allowlists need the new names.
 
-**The browser settings card requires DSH 0.1.2 or newer.** On older hosts (0.1.0–0.1.1) the card shows an explicit "host too old" notice instead of the source list — that is a version gate, not lost configuration. Since this release the declared `@deepseek-ai/dsh-tools` peer range is `>=0.2.0-rc.1 <0.4.0-0` (DSH 0.2.0-rc.1 through 0.3.x); 0.1.x hosts should keep an earlier plugin version.
+**The browser settings card requires DSH 0.1.2 or newer.** On older hosts (0.1.0–0.1.1) the card shows an explicit "host too old" notice instead of the source list — that is a version gate, not lost configuration. Since this release the declared `@deepseek-ai/dsh-tools` peer range is `>=0.2.0-rc.1 <0.5.0-0` (DSH 0.2.0-rc.1 through 0.4.x); 0.1.x hosts should keep an earlier plugin version.
 
 ### 0.17.x: settings UI and configuration migration
 

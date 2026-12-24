@@ -7,6 +7,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # js-yaml 暂留 v4：v5 默认 loader 不再支持 `<<` 合并键，空输入改为抛错，
+    # 设置导入器的回归用例在 5.5.0、5.6.0、5.6.1 上均失败（见 #8、#12、#14）。
+    # 迁移到 v5 需要单独改导入器，届时再移除这条忽略规则。
+    ignore:
+      - dependency-name: js-yaml
+        versions: [">=5"]
   # 2) GitHub Actions：每月检查一次，让工作流使用的 action 版本保持更新。
   - package-ecosystem: github-actions
     directory: /

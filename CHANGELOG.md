@@ -2,12 +2,30 @@
 
 All notable changes to this project are documented here. Release-specific notes are also published on GitHub Releases.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Up to and including `0.11.0` the entries accumulated under a single `[Unreleased]` heading; they have been retro-fitted into per-release sections using the release tags as the attribution evidence, and their wording is unchanged.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Up to and including `0.11.0` the entries accumulated under a single `[Unreleased]` heading; they have been retro-fitted into per-release sections using the release tags as the attribution evidence, and their wording is unchanged. Entries released from `0.17.2` through `0.18.8` had accumulated the same way and were moved into per-release sections on 2026-12-24 by the same method (the first release tag whose changelog lists an entry); the section previously headed `0.18.4` shipped as `0.18.5` and now carries that number.
 
 ## [Unreleased]
 
 ### Changed
+
+- Widen the `@deepseek-ai/dsh-tools` peer range to `>=0.2.0-rc.1 <0.5.0-0` so DSH 0.4.x installs it. DSH checks every `@deepseek-ai/dsh-*` peer against its own version and blocks plugins outside the range; with the previous `<0.4.0-0` bound, DSH 0.4.0-alpha.1 already rejects the plugin. The host entry was loaded with the host's own tool runtime on DSH 0.3.0-rc.4 and 0.4.0-alpha.1 and registers the same 22 tools on each. Of the three settings-card slots, the oldest fallback `settings.plugin.item` no longer exists in 0.4.0-alpha.1; 0.4 hosts expose `settings.section`, which the card prefers, so the card still appears. No code changes.
+- Dependabot no longer proposes `js-yaml` 5 or later. v5 drops `<<` merge keys from the default loader and throws on empty input, and the importer regression test failed on 5.5.0, 5.6.0 and 5.6.1 (#8, #12, #14). Remove the ignore rule when the importer is migrated to v5.
+
+## [0.18.8] - 2026-12-15
+
+### Changed
+
 - Widen the `@deepseek-ai/dsh-tools` peer range to `>=0.2.0-rc.1 <0.4.0-0` so DSH 0.3.x installs it while 0.2.x hosts keep working. 0.1.x hosts are no longer declared; they should stay on an earlier release. The host entry was loaded against DSH 0.2.0-rc.1, 0.2.2-rc.5 and 0.3.0-rc.2 and registers the same 22 tools on each. No code changes.
+
+## [0.18.7] - 2026-12-04
+
+### Changed
+
+- Development dependencies move to `dsh-tools@0.2.2-rc.5` — the `next` dist-tag line: npm's stale `latest` tag still points at `0.0.1-rc.1`, and `0.2.3-alpha.3` sits outside the declared peer range, so the `0.2.2` rc line is the newest version the plugin can develop against. The lockfile is regenerated accordingly: `@deepseek-ai/cordis` moves to `4.1.0` under dsh-tools' new `~4.1.0` peer, and `@deepseek-ai/schemastery` resolves to `3.19.0`, still inside the unchanged `^3.18.1` range. The CI baseline matrix follows the new development pin across Node 20/22/24 while keeping `0.2.0-rc.2` as the isolated regression job, and both READMEs' requirement cells and development sections now state the actual baselines.
+- Re-evaluated `js-yaml` (now at `5.5.0`) against the importer: v5 makes `load()` throw on empty input where v4 returned `undefined`, drops `!!merge` from the default loader schema, and is a TypeScript rewrite with a renamed export surface, while the importer's regression tests pin v4 behavior for empty files, `<<` merge keys and the `YAMLException` error name. The optional dependency therefore stays on `^4.1.0` for another cycle; the lockfile already resolves the `4.x` latest (`4.3.2`), so no range or lockfile change was needed.
+- Both READMEs add a Security & Privacy section stating only code-verified facts: tokens live solely in the local DSH credential store behind per-source write-only references and are only resolved to authenticate requests or to report configured status, never entering the settings document, the settings UI or tool output; every outbound request — dashboard reads, datasource queries, alert reads, dashboard writes — targets a user-configured source base URL and the plugin has no other kind of outbound connection (no telemetry, analytics, crash reporting or third-party endpoints); dashboard JSON still goes to the configured model provider as tool context; writes keep the approval, trusted-snapshot, version-check and source-binding chain.
+
+## [0.18.6] - 2026-11-16
 
 ### Added
 
@@ -18,23 +36,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - `grafana_alerts` now queries the built-in Alertmanager and every configured Alertmanager data source, labels the source on aggregated rows, deduplicates forwarded alerts by fingerprint and state, and discloses discovery or per-source failures. An empty result no longer implies that uncovered external Alertmanagers have no alerts.
-- Prevent cross-profile credential loss: the settings client retains old and possibly written credentials on rotation, source removal and failed or unconfirmed saves. Profile-local settings cannot prove a shared credential is globally unused, so automatic cleanup and its retry action are disabled until the host supplies coordinated reference checks. Retention is explained in the UI; it may leave unused credentials and does not revoke Grafana access.
-- Credential status reads distinguish configured, confirmed missing and unknown. Missing facades, malformed status replies and provider failures no longer masquerade as missing credentials; the page offers Reload and `grafana_sources` reports `token=unknown` without leaking provider errors. Draft merging uses the persisted source baseline rather than token presence, preventing missing/unknown saved sources from being resurrected after removal elsewhere.
-- The Grafana settings page defaults to Simplified Chinese in both web and desktop clients, including the first render and missing, unsupported or unreadable locale preferences. Browser and Electron language detection no longer changes the default; explicit DSH English selections remain supported.
-- Imported settings use the restricted parser only when the optional `js-yaml` package itself is absent. Invalid YAML, missing transitive dependencies and module initialization failures stop the migration without settings writes or credential cleanup. The restricted parser also rejects duplicate fields and invalid read-only booleans.
 
-### Changed
-
-- Development dependencies move to `dsh-tools@0.2.2-rc.5` — the `next` dist-tag line: npm's stale `latest` tag still points at `0.0.1-rc.1`, and `0.2.3-alpha.3` sits outside the declared peer range, so the `0.2.2` rc line is the newest version the plugin can develop against. The lockfile is regenerated accordingly: `@deepseek-ai/cordis` moves to `4.1.0` under dsh-tools' new `~4.1.0` peer, and `@deepseek-ai/schemastery` resolves to `3.19.0`, still inside the unchanged `^3.18.1` range. The CI baseline matrix follows the new development pin across Node 20/22/24 while keeping `0.2.0-rc.2` as the isolated regression job, and both READMEs' requirement cells and development sections now state the actual baselines.
-- Re-evaluated `js-yaml` (now at `5.5.0`) against the importer: v5 makes `load()` throw on empty input where v4 returned `undefined`, drops `!!merge` from the default loader schema, and is a TypeScript rewrite with a renamed export surface, while the importer's regression tests pin v4 behavior for empty files, `<<` merge keys and the `YAMLException` error name. The optional dependency therefore stays on `^4.1.0` for another cycle; the lockfile already resolves the `4.x` latest (`4.3.2`), so no range or lockfile change was needed.
-- Both READMEs add a Security & Privacy section stating only code-verified facts: tokens live solely in the local DSH credential store behind per-source write-only references and are only resolved to authenticate requests or to report configured status, never entering the settings document, the settings UI or tool output; every outbound request — dashboard reads, datasource queries, alert reads, dashboard writes — targets a user-configured source base URL and the plugin has no other kind of outbound connection (no telemetry, analytics, crash reporting or third-party endpoints); dashboard JSON still goes to the configured model provider as tool context; writes keep the approval, trusted-snapshot, version-check and source-binding chain.
-- The `dsh-tools` peer range explicitly includes `0.2.2` prereleases: a `|| ^0.2.2-alpha.0` branch is appended so the range covers the `[0,2,2]` tuple under node-semver's prerelease matching rules. This is an advance ahead of the `0.2.2` stable release; the `0.2.2` API surface was not yet validated at that point and development dependencies stayed on `dsh-tools@0.2.1-rc.2`.
-- Grafana settings move to an independent left-navigation section after Built-in plugins on hosts exposing declaration inspection and a root/list `settings.section`. The existing configuration card opens expanded there, without changing source identities, credentials or configuration writes. A declaration-lifetime controller selects one supported entry (section, plugin tab, then legacy embedded card), handles late load, same-tick redeclaration and unload races, and removes the duplicate plugin tab on supported hosts. Hosts without declaration inspection keep the original compatibility registrations. Client tests cover entry selection, lifecycle cleanup, default expansion, locales and unchanged write behavior; real browser layout remains a separate acceptance step.
-- The `dsh-tools` peer range explicitly includes `0.2.1` prereleases, and development dependencies develop against `dsh-tools@0.2.1-rc.2`; the `0.2.1` API surface matches `0.2.0`, so no plugin code changes were needed. CI baselines install `0.2.1-rc.2` across three Node versions and keep `0.2.0-rc.2` as an isolated regression job, scanning an actual package archive instead of relying only on a packaging dry run. These checks do not certify Desktop, browser or real Grafana behavior.
-- Keep `js-yaml` on v4 for this maintenance cycle: v5 changes the default loader schema, merge-key support and empty-input behavior. Regression tests preserve v4 configuration imports, including quoted Unicode and aliases with merge keys.
-- Clarify the settings tab on newer hosts, version-specific migration guidance, dependency-resolution semantics and manual acceptance requirements in both READMEs and the integration record.
-
-## [0.18.4] - 2026-11-11
+## [0.18.5] - 2026-11-11
 
 ### Fixed
 
@@ -44,6 +47,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - A dependency-free write-approval adapter and a copyable integration recipe for other plugins, with 37 regression cases covering permission transitions, session isolation, optional capabilities, target binding, cancellation, and retained write validation. The complete automated suite passes 476 tests; real Grafana acceptance remains separate.
+
+## [0.18.3] - 2026-10-31
+
+### Changed
+
+- The `dsh-tools` peer range explicitly includes `0.2.2` prereleases: a `|| ^0.2.2-alpha.0` branch is appended so the range covers the `[0,2,2]` tuple under node-semver's prerelease matching rules. This is an advance ahead of the `0.2.2` stable release; the `0.2.2` API surface was not yet validated at that point and development dependencies stayed on `dsh-tools@0.2.1-rc.2`.
+
+## [0.18.2] - 2026-10-20
+
+### Changed
+
+- The `dsh-tools` peer range explicitly includes `0.2.1` prereleases, and development dependencies develop against `dsh-tools@0.2.1-rc.2`; the `0.2.1` API surface matches `0.2.0`, so no plugin code changes were needed. CI baselines install `0.2.1-rc.2` across three Node versions and keep `0.2.0-rc.2` as an isolated regression job, scanning an actual package archive instead of relying only on a packaging dry run. These checks do not certify Desktop, browser or real Grafana behavior.
+
+## [0.18.1] - 2026-10-14
+
+### Fixed
+
+- Prevent cross-profile credential loss: the settings client retains old and possibly written credentials on rotation, source removal and failed or unconfirmed saves. Profile-local settings cannot prove a shared credential is globally unused, so automatic cleanup and its retry action are disabled until the host supplies coordinated reference checks. Retention is explained in the UI; it may leave unused credentials and does not revoke Grafana access.
+- Credential status reads distinguish configured, confirmed missing and unknown. Missing facades, malformed status replies and provider failures no longer masquerade as missing credentials; the page offers Reload and `grafana_sources` reports `token=unknown` without leaking provider errors. Draft merging uses the persisted source baseline rather than token presence, preventing missing/unknown saved sources from being resurrected after removal elsewhere.
+
+## [0.18.0] - 2026-10-13
+
+### Changed
+
+- Grafana settings move to an independent left-navigation section after Built-in plugins on hosts exposing declaration inspection and a root/list `settings.section`. The existing configuration card opens expanded there, without changing source identities, credentials or configuration writes. A declaration-lifetime controller selects one supported entry (section, plugin tab, then legacy embedded card), handles late load, same-tick redeclaration and unload races, and removes the duplicate plugin tab on supported hosts. Hosts without declaration inspection keep the original compatibility registrations. Client tests cover entry selection, lifecycle cleanup, default expansion, locales and unchanged write behavior; real browser layout remains a separate acceptance step.
+
+## [0.17.3] - 2026-10-09
+
+### Fixed
+
+- The Grafana settings page defaults to Simplified Chinese in both web and desktop clients, including the first render and missing, unsupported or unreadable locale preferences. Browser and Electron language detection no longer changes the default; explicit DSH English selections remain supported.
+
+## [0.17.2] - 2026-10-09
+
+### Changed
+
+- Keep `js-yaml` on v4 for this maintenance cycle: v5 changes the default loader schema, merge-key support and empty-input behavior. Regression tests preserve v4 configuration imports, including quoted Unicode and aliases with merge keys.
+- Clarify the settings tab on newer hosts, version-specific migration guidance, dependency-resolution semantics and manual acceptance requirements in both READMEs and the integration record.
+
+### Fixed
+
+- Imported settings use the restricted parser only when the optional `js-yaml` package itself is absent. Invalid YAML, missing transitive dependencies and module initialization failures stop the migration without settings writes or credential cleanup. The restricted parser also rejects duplicate fields and invalid read-only booleans.
 
 ## [0.17.1] - 2026-09-30
 
